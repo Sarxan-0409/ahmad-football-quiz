@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUESS THE FOOTBALLER · AHMAD'S BIRTHDAY</title>
+<meta name="claude:search" content="A birthday football quiz party game with three modes: guess the player from club, national team and shirt number; from his career path; or from a big transfer fee. Dark pitch-black design with lime-green accents, three mode cards in a row, 40 players per mode and a Show Player reveal button. Like a footballer guessing game or trivia quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070909;--green:#b6ff00;--white:#fff;--muted:#8d9696;--border:rgba(255,255,255,.10);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100%;}
+body{font-family:"Montserrat",sans-serif;background:radial-gradient(circle at top,rgba(182,255,0,.09),transparent 35%),#070909;color:#fff;overflow-x:hidden;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:45px 45px;}
+.app{width:min(1100px,94%);min-height:100vh;margin:auto;position:relative;padding:90px 0 30px;}
+.header{position:absolute;top:20px;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;z-index:10;}
+.logo{font-family:"Rajdhani",sans-serif;font-size:34px;font-weight:700;}
+.logo span{color:var(--green);}
+.back-btn{display:none;background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;padding:10px 16px;border-radius:11px;font-family:"Montserrat",sans-serif;font-size:11px;font-weight:800;cursor:pointer;transition:.25s;}
+.back-btn:hover{border-color:var(--green);color:var(--green);}
+.screen{display:none;width:100%;min-height:calc(100vh - 120px);}
+.screen.active{display:flex;flex-direction:column;justify-content:center;align-items:center;animation:fade .35s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.bday{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(182,255,0,.35);background:rgba(182,255,0,.07);color:var(--green);font-size:11px;font-weight:900;letter-spacing:2.5px;margin-bottom:16px;}
+.menu-title{font-family:"Rajdhani",sans-serif;font-size:58px;font-weight:700;text-align:center;line-height:.9;margin-bottom:12px;}
+.menu-title span{color:var(--green);}
+.menu-subtitle{color:var(--muted);font-size:12px;text-align:center;margin-bottom:28px;letter-spacing:1px;}
+.game-modes{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.mode-card{aspect-ratio:1/1;padding:25px;border-radius:23px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid var(--border);cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:.25s;}
+.mode-card:hover{transform:translateY(-6px);border-color:var(--green);box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 30px rgba(182,255,0,.08);}
+.mode-icon{width:65px;height:65px;border-radius:18px;display:flex;justify-content:center;align-items:center;font-size:34px;background:rgba(182,255,0,.08);margin-bottom:18px;}
+.mode-card h2{font-family:"Rajdhani",sans-serif;font-size:30px;margin-bottom:8px;line-height:1;}
+.mode-card p{font-size:11px;color:var(--muted);line-height:1.5;}
+.play-text{margin-top:16px;color:var(--green);font-size:10px;font-weight:900;letter-spacing:2px;}
+
+.game-container{width:100%;max-width:950px;}
+.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:10px;}
+.game-title{font-family:"Rajdhani",sans-serif;font-size:42px;line-height:1;}
+.round-box{padding:9px 14px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--green);font-size:10px;font-weight:900;letter-spacing:1px;white-space:nowrap;}
+.game-card{padding:18px;border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.clue-title{text-align:center;font-size:10px;font-weight:900;letter-spacing:2.5px;color:var(--muted);margin-bottom:15px;}
+
+/* CLUB + COUNTRY + NUMBER */
+.triple{min-height:290px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:stretch;padding:10px;}
+.tile{border-radius:18px;padding:22px 14px;background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;box-shadow:0 8px 25px rgba(0,0,0,.28);}
+.tile-label{font-size:10px;font-weight:900;letter-spacing:2.5px;color:var(--muted);}
+.tile-value{font-family:"Rajdhani",sans-serif;font-size:34px;font-weight:700;line-height:1.05;}
+.tile.num .tile-value{font-size:110px;color:var(--green);text-shadow:0 0 40px rgba(182,255,0,.25);line-height:.9;}
+
+/* CAREER */
+.career-display{min-height:290px;display:flex;justify-content:center;align-items:center;align-content:center;flex-wrap:wrap;gap:15px;padding:25px 35px;}
+.club{padding:19px 27px;background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.14);border-radius:16px;font-size:16px;font-weight:800;text-align:center;box-shadow:0 8px 25px rgba(0,0,0,.28);transition:.25s;}
+.club:hover{transform:translateY(-4px);border-color:var(--green);color:var(--green);}
+.arrow{color:var(--green);font-size:30px;font-weight:800;}
+
+/* TRANSFER */
+.transfer{min-height:290px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;border-radius:18px;background:radial-gradient(circle,rgba(182,255,0,.11),transparent 65%);}
+.transfer-row{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;}
+.transfer .club{font-size:20px;padding:20px 30px;}
+.fee{font-family:"Rajdhani",sans-serif;font-size:96px;font-weight:700;color:var(--green);line-height:.9;text-shadow:0 0 40px rgba(182,255,0,.25);}
+.year{font-size:12px;font-weight:900;letter-spacing:3px;color:var(--muted);}
+
+.answer-area{margin-top:15px;display:flex;justify-content:center;gap:10px;}
+.show-player-btn,.next-btn{border:none;border-radius:13px;padding:15px 35px;font-family:"Montserrat",sans-serif;font-size:11px;font-weight:900;letter-spacing:1.5px;cursor:pointer;transition:.25s;}
+.show-player-btn{background:var(--green);color:#050606;}
+.show-player-btn:hover,.next-btn:hover{transform:translateY(-3px);}
+.next-btn{display:none;background:#fff;color:#090b0b;}
+.result{display:none;text-align:center;margin-top:16px;}
+.result.show{display:block;animation:resultPop .35s ease;}
+@keyframes resultPop{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+.result-label{color:var(--green);font-size:10px;font-weight:900;letter-spacing:3px;margin-bottom:6px;}
+.player-answer{font-family:"Rajdhani",sans-serif;font-size:40px;font-weight:700;}
+
+.confetti{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;pointer-events:none;z-index:50;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9;}}
+
+@media(max-width:700px){
+.header{top:12px;}.logo{font-size:22px;}
+.menu-title{font-size:40px;}
+.game-modes{gap:10px;}.mode-card{padding:14px;}
+.mode-icon{width:46px;height:46px;font-size:24px;margin-bottom:10px;}
+.mode-card h2{font-size:19px;}.mode-card p{display:none;}.play-text{margin-top:8px;font-size:9px;}
+.game-title{font-size:28px;}
+.triple{grid-template-columns:1fr;min-height:250px;gap:10px;padding:0;}
+.tile{padding:14px;gap:6px;}.tile-value{font-size:26px;}.tile.num .tile-value{font-size:70px;}
+.career-display{min-height:250px;padding:15px;gap:9px;}
+.club{padding:13px 16px;font-size:12px;}.arrow{font-size:20px;}
+.transfer .club{font-size:14px;padding:14px 18px;}.fee{font-size:64px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div class="logo">GUESS <span>THE FOOTBALLER</span></div>
+  <button class="back-btn" id="backBtn">← MENU</button>
+</div>
+
+<!-- MENU -->
+<div class="screen active" id="menuScreen">
+  <div class="bday">🎂 HAPPY BIRTHDAY, AHMAD 🎉</div>
+  <h1 class="menu-title">GUESS THE <span>FOOTBALLER</span></h1>
+  <p class="menu-subtitle">CHOOSE A GAME MODE · 40 PLAYERS EACH</p>
+
+  <div class="game-modes">
+    <div class="mode-card" onclick="startGame('triple')">
+      <div class="mode-icon">🎽</div>
+      <h2>CLUB · COUNTRY · NUMBER</h2>
+      <p>Current club, national team and club shirt number. Who is it?</p>
+      <div class="play-text">PLAY →</div>
+    </div>
+    <div class="mode-card" onclick="startGame('career')">
+      <div class="mode-icon">🗺️</div>
+      <h2>CAREER PATH</h2>
+      <p>Guess the player from his club journey.</p>
+      <div class="play-text">PLAY →</div>
+    </div>
+    <div class="mode-card" onclick="startGame('transfer')">
+      <div class="mode-icon">💰</div>
+      <h2>BIG MONEY MOVE</h2>
+      <p>From → To, the year and the fee. Who was the transfer?</p>
+      <div class="play-text">PLAY →</div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="gameScreen">
+  <div class="game-container">
+    <div class="game-top">
+      <div class="game-title" id="gameTitle">GUESS THE PLAYER</div>
+      <div class="round-box" id="roundBox">PLAYER 1 / 40</div>
+    </div>
+
+    <div class="game-card">
+      <div class="clue-title" id="clueTitle">CLUE</div>
+
+      <div id="tripleContent" style="display:none;">
+        <div class="triple">
+          <div class="tile"><div class="tile-label">CLUB</div><div class="tile-value" id="tClub"></div></div>
+          <div class="tile"><div class="tile-label">NATIONAL TEAM</div><div class="tile-value" id="tCountry"></div></div>
+          <div class="tile num"><div class="tile-label">NUMBER</div><div class="tile-value" id="tNum"></div></div>
+        </div>
+      </div>
+
+      <div id="careerContent" style="display:none;">
+        <div class="career-display" id="careerDisplay"></div>
+      </div>
+
+      <div id="transferContent" style="display:none;">
+        <div class="transfer">
+          <div class="transfer-row">
+            <div class="club" id="trFrom"></div>
+            <div class="arrow">→</div>
+            <div class="club" id="trTo"></div>
+          </div>
+          <div class="fee" id="trFee"></div>
+          <div class="year" id="trYear"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result" id="result">
+      <div class="result-label">THE PLAYER IS</div>
+      <div class="player-answer" id="playerAnswer"></div>
+    </div>
+
+    <div class="answer-area">
+      <button class="show-player-btn" id="showBtn" onclick="showPlayer()">SHOW PLAYER</button>
+      <button class="next-btn" id="nextBtn" onclick="nextPlayer()">NEXT PLAYER →</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* =========================================================
+   MODE 1 — CLUB · COUNTRY · NUMBER
+   Checked on Transfermarkt squad pages, season 26/27 (Dec 2026)
+========================================================= */
+const triplePlayers = [
+  {name:"Bernardo Silva", club:"Real Madrid", country:"Portugal", num:20},
+  {name:"Luis Díaz", club:"Bayern Munich", country:"Colombia", num:14},
+  {name:"Anthony Gordon", club:"Barcelona", country:"England", num:17},
+  {name:"Rayan Cherki", club:"Manchester City", country:"France", num:10},
+  {name:"Hakan Çalhanoğlu", club:"Inter Milan", country:"Türkiye", num:20},
+  {name:"Federico Valverde", club:"Real Madrid", country:"Uruguay", num:8},
+  {name:"Estêvão", club:"Chelsea", country:"Brazil", num:41},
+  {name:"Kenan Yıldız", club:"Juventus", country:"Türkiye", num:10},
+  {name:"Joshua Kimmich", club:"Bayern Munich", country:"Germany", num:6},
+  {name:"Gianluigi Donnarumma", club:"Manchester City", country:"Italy", num:1},
+  {name:"Khvicha Kvaratskhelia", club:"PSG", country:"Georgia", num:7},
+  {name:"Frenkie de Jong", club:"Barcelona", country:"Netherlands", num:21},
+  {name:"Trent Alexander-Arnold", club:"Real Madrid", country:"England", num:12},
+  {name:"Edon Zhegrova", club:"Juventus", country:"Kosovo", num:11},
+  {name:"Ronald Araújo", club:"Liverpool", country:"Uruguay", num:33},
+  {name:"Michael Olise", club:"Bayern Munich", country:"France", num:17},
+  {name:"Enzo Fernández", club:"Manchester City", country:"Argentina", num:17},
+  {name:"John Stones", club:"Inter Milan", country:"England", num:6},
+  {name:"Karim Adeyemi", club:"Barcelona", country:"Germany", num:14},
+  {name:"Emiliano Martínez", club:"Chelsea", country:"Argentina", num:1},
+  {name:"Antonio Rüdiger", club:"Real Madrid", country:"Germany", num:22},
+  {name:"Viktor Gyökeres", club:"Arsenal", country:"Sweden", num:14},
+  {name:"Jérémy Doku", club:"Manchester City", country:"Belgium", num:11},
+  {name:"Luka Modrić", club:"AC Milan", country:"Croatia", num:14},
+  {name:"João Cancelo", club:"Barcelona", country:"Portugal", num:2},
+  {name:"Randal Kolo Muani", club:"Juventus", country:"France", num:9},
+  {name:"Achraf Hakimi", club:"PSG", country:"Morocco", num:2},
+  {name:"Aurélien Tchouaméni", club:"Real Madrid", country:"France", num:14},
+  {name:"Florian Wirtz", club:"Liverpool", country:"Germany", num:7},
+  {name:"Moisés Caicedo", club:"Chelsea", country:"Ecuador", num:25},
+  {name:"Marc Guéhi", club:"Manchester City", country:"England", num:6},
+  {name:"Rodri", club:"Barcelona", country:"Spain", num:16},
+  {name:"Jamal Musiala", club:"Bayern Munich", country:"Germany", num:10},
+  {name:"Nick Woltemade", club:"Juventus", country:"Germany", num:27},
+  {name:"Ibrahima Konaté", club:"Real Madrid", country:"France", num:16},
+  {name:"Bruno Guimarães", club:"Arsenal", country:"Brazil", num:39},
+  {name:"Lautaro Martínez", club:"Inter Milan", country:"Argentina", num:10},
+  {name:"Raphinha", club:"Barcelona", country:"Brazil", num:11},
+  {name:"Arda Güler", club:"Real Madrid", country:"Türkiye", num:15},
+  {name:"Cole Palmer", club:"Chelsea", country:"England", num:10}
+];
+
+/* =========================================================
+   MODE 2 — CAREER PATH (senior clubs incl. loans, Transfermarkt)
+========================================================= */
+const careerPlayers = [
+  {name:"James Rodríguez", career:["Envigado","Banfield","Porto","Monaco","Real Madrid","Bayern Munich","Everton","Al-Rayyan","Olympiacos","São Paulo","Rayo Vallecano","León","Minnesota United","Atlético Nacional"]},
+  {name:"Mesut Özil", career:["Schalke 04","Werder Bremen","Real Madrid","Arsenal","Fenerbahçe","Başakşehir"]},
+  {name:"Arturo Vidal", career:["Colo-Colo", "Bayer Leverkusen", "Juventus", "Bayern Munich", "Barcelona", "Inter Milan", "Flamengo", "Athletico Paranaense", "Colo-Colo"]},
+  {name:"Radamel Falcao", career:["River Plate","Porto","Atlético Madrid","Monaco","Manchester United","Chelsea","Galatasaray","Rayo Vallecano","Millonarios"]},
+  {name:"Sadio Mané", career:["Metz","RB Salzburg","Southampton","Liverpool","Bayern Munich","Al-Nassr"]},
+  {name:"Edinson Cavani", career:["Danubio","Palermo","Napoli","PSG","Manchester United","Valencia","Boca Juniors"]},
+  {name:"Cesc Fàbregas", career:["Arsenal", "Barcelona", "Chelsea", "Monaco", "Como"]},
+  {name:"Ivan Rakitić", career:["Basel","Schalke 04","Sevilla","Barcelona","Sevilla","Al-Shabab","Hajduk Split"]},
+  {name:"Hakim Ziyech", career:["Heerenveen","Twente","Ajax","Chelsea","Galatasaray","Al-Duhail","Wydad AC","Botafogo"]},
+  {name:"Gonzalo Higuaín", career:["River Plate","Real Madrid","Napoli","Juventus","AC Milan","Chelsea","Juventus","Inter Miami"]},
+  {name:"Mario Götze", career:["Borussia Dortmund", "Bayern Munich", "Borussia Dortmund", "PSV", "Eintracht Frankfurt"]},
+  {name:"Christian Eriksen", career:["Ajax","Tottenham","Inter Milan","Brentford","Manchester United","Wolfsburg"]},
+  {name:"Xherdan Shaqiri", career:["Basel","Bayern Munich","Inter Milan","Stoke City","Liverpool","Lyon","Chicago Fire","Basel"]},
+  {name:"Ángel Di María", career:["Rosario Central","Benfica","Real Madrid","Manchester United","PSG","Juventus","Benfica","Rosario Central"]},
+  {name:"Ivan Perišić", career:["Sochaux", "Roeselare", "Club Brugge", "Borussia Dortmund", "Wolfsburg", "Inter Milan", "Bayern Munich", "Inter Milan", "Tottenham", "Hajduk Split", "PSV"]},
+  {name:"Pierre-Emerick Aubameyang", career:["AC Milan","Dijon","Lille","Monaco","Saint-Étienne","Borussia Dortmund","Arsenal","Barcelona","Chelsea","Marseille","Al-Qadsiah","Marseille","Deportivo La Coruña"]},
+  {name:"Riyad Mahrez", career:["Quimper","Le Havre","Leicester City","Manchester City","Al-Ahli","Al-Shamal"]},
+  {name:"Miralem Pjanić", career:["Metz","Lyon","Roma","Juventus","Barcelona","Beşiktaş","Sharjah","CSKA Moscow"]},
+  {name:"Kingsley Coman", career:["PSG", "Juventus", "Bayern Munich", "Al-Nassr"]},
+  {name:"Kalidou Koulibaly", career:["Metz","Genk","Napoli","Chelsea","Al-Hilal"]},
+  {name:"Mario Balotelli", career:["Lumezzane","Inter Milan","Manchester City","AC Milan","Liverpool","AC Milan","Nice","Marseille","Brescia","Monza","Adana Demirspor","Sion","Adana Demirspor","Genoa","Al-Ittifaq"]},
+  {name:"Henrikh Mkhitaryan", career:["Pyunik","Metalurh Donetsk","Shakhtar Donetsk","Borussia Dortmund","Manchester United","Arsenal","Roma","Inter Milan"]},
+  {name:"Leroy Sané", career:["Schalke 04", "Manchester City", "Bayern Munich", "Galatasaray"]},
+  {name:"Philippe Coutinho", career:["Vasco da Gama","Inter Milan","Espanyol","Liverpool","Barcelona","Bayern Munich","Barcelona","Aston Villa","Al-Duhail","Vasco da Gama","Santos"]},
+  {name:"Wesley Sneijder", career:["Ajax","Real Madrid","Inter Milan","Galatasaray","Nice","Al-Gharafa"]},
+  {name:"Ilkay Gündoğan", career:["Bochum","Nürnberg","Borussia Dortmund","Manchester City","Barcelona","Manchester City","Galatasaray"]},
+  {name:"Marco Asensio", career:["Mallorca", "Real Madrid", "Espanyol", "Real Madrid", "PSG", "Aston Villa", "Fenerbahçe"]},
+  {name:"Álvaro Morata", career:["Real Madrid","Juventus","Real Madrid","Chelsea","Atlético Madrid","Juventus","Atlético Madrid","AC Milan","Galatasaray","Como","Leganés"]},
+  {name:"Thiago Alcântara", career:["Barcelona","Bayern Munich","Liverpool"]},
+  {name:"Ciro Immobile", career:["Juventus","Siena","Grosseto","Pescara","Genoa","Torino","Borussia Dortmund","Sevilla","Torino","Lazio","Beşiktaş","Bologna","Paris FC"]},
+  {name:"Raheem Sterling", career:["Liverpool", "Manchester City", "Chelsea", "Arsenal", "Feyenoord"]},
+  {name:"Paulo Dybala", career:["Instituto","Palermo","Juventus","Roma"]},
+  {name:"Romelu Lukaku", career:["Anderlecht","Chelsea","West Brom","Everton","Manchester United","Inter Milan","Chelsea","Inter Milan","Roma","Napoli","Fenerbahçe"]},
+  {name:"Douglas Costa", career:["Grêmio","Shakhtar Donetsk","Bayern Munich","Juventus","Bayern Munich","Grêmio","LA Galaxy","Fluminense","Sydney FC","Chievo","Al-Ittifaq"]},
+  {name:"Juan Mata", career:["Real Madrid Castilla", "Valencia", "Chelsea", "Manchester United", "Galatasaray", "Vissel Kobe", "Western Sydney", "Melbourne Victory"]},
+  {name:"Memphis Depay", career:["PSV","Manchester United","Lyon","Barcelona","Atlético Madrid","Corinthians"]},
+  {name:"Isco", career:["Valencia","Málaga","Real Madrid","Sevilla","Real Betis"]},
+  {name:"Alexis Sánchez", career:["Cobreloa","Colo-Colo","River Plate","Udinese","Barcelona","Arsenal","Manchester United","Inter Milan","Marseille","Inter Milan","Udinese","Sevilla","CF Montréal"]},
+  {name:"Antoine Griezmann", career:["Real Sociedad", "Atlético Madrid", "Barcelona", "Atlético Madrid", "Orlando City"]},
+  {name:"Zlatan Ibrahimović", career:["Malmö","Ajax","Juventus","Inter Milan","Barcelona","AC Milan","PSG","Manchester United","LA Galaxy","AC Milan"]}
+];
+
+/* =========================================================
+   MODE 3 — BIG MONEY MOVE (fees as listed on Transfermarkt)
+========================================================= */
+const transferPlayers = [
+  {name:"Virgil van Dijk", from:"Southampton", to:"Liverpool", year:2018, fee:"€84.65M"},
+  {name:"João Félix", from:"Benfica", to:"Atlético Madrid", year:2019, fee:"€127.2M"},
+  {name:"Mykhaylo Mudryk", from:"Shakhtar Donetsk", to:"Chelsea", year:2023, fee:"€70M"},
+  {name:"Kepa Arrizabalaga", from:"Athletic Club", to:"Chelsea", year:2018, fee:"€80M"},
+  {name:"Josko Gvardiol", from:"RB Leipzig", to:"Manchester City", year:2023, fee:"€90M"},
+  {name:"Luís Figo", from:"Barcelona", to:"Real Madrid", year:2000, fee:"€60M"},
+  {name:"Lucas Hernández", from:"Atlético Madrid", to:"Bayern Munich", year:2019, fee:"€80M"},
+  {name:"Ousmane Dembélé", from:"Borussia Dortmund", to:"Barcelona", year:2017, fee:"€148M"},
+  {name:"Harry Maguire", from:"Leicester City", to:"Manchester United", year:2019, fee:"€87M"},
+  {name:"Kai Havertz", from:"Bayer Leverkusen", to:"Chelsea", year:2020, fee:"€100M"},
+  {name:"Rodri", from:"Atlético Madrid", to:"Manchester City", year:2019, fee:"€70M"},
+  {name:"Kaká", from:"AC Milan", to:"Real Madrid", year:2009, fee:"€67M"},
+  {name:"Antony", from:"Ajax", to:"Manchester United", year:2022, fee:"€95M"},
+  {name:"Alexander Isak", from:"Newcastle United", to:"Liverpool", year:2025, fee:"€145M"},
+  {name:"Mason Mount", from:"Chelsea", to:"Manchester United", year:2023, fee:"€67.7M"},
+  {name:"Rúben Dias", from:"Benfica", to:"Manchester City", year:2020, fee:"€71.6M"},
+  {name:"Zinédine Zidane", from:"Juventus", to:"Real Madrid", year:2001, fee:"€77.5M"},
+  {name:"Jack Grealish", from:"Aston Villa", to:"Manchester City", year:2021, fee:"€117.5M"},
+  {name:"Hugo Ekitiké", from:"Eintracht Frankfurt", to:"Liverpool", year:2025, fee:"€95M"},
+  {name:"Aurélien Tchouaméni", from:"Monaco", to:"Real Madrid", year:2022, fee:"€80M"},
+  {name:"Eden Hazard", from:"Chelsea", to:"Real Madrid", year:2019, fee:"€120.8M"},
+  {name:"Darwin Núñez", from:"Benfica", to:"Liverpool", year:2022, fee:"€85M"},
+  {name:"Matthijs de Ligt", from:"Ajax", to:"Juventus", year:2019, fee:"€85.5M"},
+  {name:"Paul Pogba", from:"Juventus", to:"Manchester United", year:2016, fee:"€105M"},
+  {name:"Khvicha Kvaratskhelia", from:"Napoli", to:"PSG", year:2025, fee:"€80M"},
+  {name:"Gareth Bale", from:"Tottenham", to:"Real Madrid", year:2013, fee:"€101M"},
+  {name:"Benjamin Šeško", from:"RB Leipzig", to:"Manchester United", year:2025, fee:"€76.5M"},
+  {name:"Enzo Fernández", from:"Benfica", to:"Chelsea", year:2023, fee:"€121M"},
+  {name:"Antoine Griezmann", from:"Atlético Madrid", to:"Barcelona", year:2019, fee:"€120M"},
+  {name:"Declan Rice", from:"West Ham", to:"Arsenal", year:2023, fee:"€116.6M"},
+  {name:"Jadon Sancho", from:"Borussia Dortmund", to:"Manchester United", year:2021, fee:"€85M"},
+  {name:"Cristiano Ronaldo", from:"Manchester United", to:"Real Madrid", year:2009, fee:"€94M"},
+  {name:"Moisés Caicedo", from:"Brighton", to:"Chelsea", year:2023, fee:"€116M"},
+  {name:"Harry Kane", from:"Tottenham", to:"Bayern Munich", year:2023, fee:"€95M"},
+  {name:"Wesley Fofana", from:"Leicester City", to:"Chelsea", year:2022, fee:"€80.4M"},
+  {name:"Florian Wirtz", from:"Bayer Leverkusen", to:"Liverpool", year:2025, fee:"€125M"},
+  {name:"Jude Bellingham", from:"Borussia Dortmund", to:"Real Madrid", year:2023, fee:"€127M"},
+  {name:"Kylian Mbappé", from:"Monaco", to:"PSG", year:2018, fee:"€180M"},
+  {name:"Achraf Hakimi", from:"Inter Milan", to:"PSG", year:2021, fee:"€68M"},
+  {name:"Neymar", from:"Barcelona", to:"PSG", year:2017, fee:"€222M"}
+];
+
+/* ================================ GAME ================================ */
+const KEY_MODE="ahmadQuiz_mode", KEY_IDX="ahmadQuiz_index";
+let currentMode="", currentIndex=0;
+const $=id=>document.getElementById(id);
+
+function store(fn){try{fn();}catch(e){}}
+function saveGame(){store(()=>{localStorage.setItem(KEY_MODE,currentMode);localStorage.setItem(KEY_IDX,currentIndex);});}
+function getCurrentPlayers(){
+  if(currentMode==="triple")return triplePlayers;
+  if(currentMode==="career")return careerPlayers;
+  if(currentMode==="transfer")return transferPlayers;
+  return [];
+}
+function openGame(){
+  $("menuScreen").classList.remove("active");
+  $("gameScreen").classList.add("active");
+  $("backBtn").style.display="block";
+  loadPlayer();
+}
+function startGame(mode){currentMode=mode;currentIndex=0;saveGame();openGame();}
+
+function loadPlayer(){
+  const players=getCurrentPlayers(), p=players[currentIndex];
+  $("result").classList.remove("show");
+  $("showBtn").style.display="inline-block";
+  $("nextBtn").style.display="none";
+  ["tripleContent","careerContent","transferContent"].forEach(id=>$(id).style.display="none");
+
+  if(currentMode==="triple"){
+    $("gameTitle").innerText="CLUB · COUNTRY · NUMBER";
+    $("clueTitle").innerText="WHO IS THE FOOTBALLER?";
+    $("tripleContent").style.display="block";
+    $("tClub").innerText=p.club;
+    $("tCountry").innerText=p.country;
+    $("tNum").innerText=p.num;
+  }
+  if(currentMode==="career"){
+    $("gameTitle").innerText="CAREER PATH";
+    $("clueTitle").innerText="FOLLOW THE CLUB JOURNEY";
+    $("careerContent").style.display="block";
+    const d=$("careerDisplay"); d.innerHTML="";
+    p.career.forEach((club,i)=>{
+      const c=document.createElement("div");c.className="club";c.innerText=club;d.appendChild(c);
+      if(i<p.career.length-1){const a=document.createElement("div");a.className="arrow";a.innerText="→";d.appendChild(a);}
+    });
+  }
+  if(currentMode==="transfer"){
+    $("gameTitle").innerText="BIG MONEY MOVE";
+    $("clueTitle").innerText="WHO MADE THIS TRANSFER?";
+    $("transferContent").style.display="block";
+    $("trFrom").innerText=p.from;
+    $("trTo").innerText=p.to;
+    $("trFee").innerText=p.fee;
+    $("trYear").innerText=p.year;
+  }
+  $("roundBox").innerText=`PLAYER ${currentIndex+1} / ${players.length}`;
+}
+
+function showPlayer(){
+  const players=getCurrentPlayers();
+  $("playerAnswer").innerText=players[currentIndex].name;
+  $("result").classList.add("show");
+  $("showBtn").style.display="none";
+  const n=$("nextBtn"); n.style.display="inline-block";
+  n.innerText = currentIndex===players.length-1 ? "GO TO MENU" : "NEXT PLAYER →";
+  if(currentIndex===players.length-1) confetti();
+}
+function nextPlayer(){
+  const players=getCurrentPlayers();
+  if(currentIndex===players.length-1){goToMenu();return;}
+  currentIndex++;saveGame();loadPlayer();
+}
+function goToMenu(){
+  store(()=>{localStorage.removeItem(KEY_MODE);localStorage.removeItem(KEY_IDX);});
+  currentMode="";currentIndex=0;
+  $("gameScreen").classList.remove("active");
+  $("menuScreen").classList.add("active");
+  $("backBtn").style.display="none";
+}
+$("backBtn").addEventListener("click",goToMenu);
+
+function confetti(){
+  const colors=["#b6ff00","#ffffff","#8d9696","#e6ff99"];
+  for(let i=0;i<90;i++){
+    const c=document.createElement("div");c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2.2+Math.random()*2)+"s";
+    c.style.animationDelay=(Math.random()*.6)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),5200);
+  }
+}
+
+window.addEventListener("DOMContentLoaded",()=>{
+  let m=null,i=null;
+  store(()=>{m=localStorage.getItem(KEY_MODE);i=localStorage.getItem(KEY_IDX);});
+  if(m&&i!==null&&["triple","career","transfer"].includes(m)){
+    currentMode=m;currentIndex=Number(i);
+    if(!(currentIndex>=0&&currentIndex<getCurrentPlayers().length))currentIndex=0;
+    openGame();
+  } else confetti();
+});
+</script>
+</body>
+</html>
