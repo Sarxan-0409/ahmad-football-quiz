@@ -604,11 +604,11 @@ function pitchHTML(t,esc){
   return `<div class="pitch"><div class="pform">${esc(t.form)}</div><div class="pline pmid"></div><div class="pcircle"></div><div class="pbox ptop"></div><div class="pbox pbot"></div>${rows.slice().reverse().map(r=>`<div class="prow">${r.map(shirt).join("")}</div>`).join("")}</div>`;
 }
 
-const LB_ROSTER=[{n:"Омар",c:"rma"},{n:"Сархан",c:"rma"},{n:"Имран",c:"fcb"},{n:"Ахмад & Зейнал",c:"bay"},{n:"Али",c:"che"}];
+const LB_ROSTER=[{n:"Омар",c:"rma"},{n:"Сархан",c:"rma"},{n:"Имран",c:"fcb"},{n:"Ахмад",c:"bay"},{n:"Али",c:"che"}];
 const logoUrl=id=>"https://images.fotmob.com/image_resources/logo/teamlogo/"+id+".png";
 Object.values(LB_CL).forEach(c=>{const i=new Image();i.src=logoUrl(c.logo)});
 let lbTotal={};
-function lbLoad(){let t={};try{t=JSON.parse(localStorage.getItem("fq_total")||"{}")||{}}catch(e){}LB_ROSTER.forEach(r=>{const n=r.n,v=(n==="Ахмад & Зейнал"&&t[n]==null?t["Ахмад"]:t[n]);lbTotal[n]=Number.isFinite(+v)?Math.max(0,Math.round(+v)):0})}
+function lbLoad(){let t={};try{t=JSON.parse(localStorage.getItem("fq_total")||"{}")||{}}catch(e){}LB_ROSTER.forEach(r=>{const n=r.n,v=(n==="Ахмад"&&t[n]==null?t["Ахмад & Зейнал"]:t[n]);lbTotal[n]=Number.isFinite(+v)?Math.max(0,Math.round(+v)):0})}
 function lbSave(){try{localStorage.setItem("fq_total",JSON.stringify(lbTotal))}catch(e){}}
 function lbCountUp(el,from,to){const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 function lbRender(){

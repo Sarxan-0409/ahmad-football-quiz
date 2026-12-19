@@ -60,12 +60,12 @@ h1{font:700 46px Rajdhani;line-height:1}h1 span{color:var(--g)}
 {
 const CL={rma:{logo:"https://images.fotmob.com/image_resources/logo/teamlogo/8633.png",n:"Real Madrid",s:"RM",bg:"#f4f4f4",fg:"#0b1f4b"},fcb:{logo:"https://images.fotmob.com/image_resources/logo/teamlogo/8634.png",n:"Barcelona",s:"FCB",bg:"linear-gradient(90deg,#a50044 50%,#004d98 50%)",fg:"#fff"},int:{logo:"https://images.fotmob.com/image_resources/logo/teamlogo/8636.png",n:"Inter Milan",s:"INT",bg:"linear-gradient(90deg,#0068a8 50%,#111 50%)",fg:"#fff"},bay:{logo:"https://images.fotmob.com/image_resources/logo/teamlogo/9823.png",n:"Bayern",s:"BAY",bg:"#dc052d",fg:"#fff"},che:{logo:"https://images.fotmob.com/image_resources/logo/teamlogo/8455.png",n:"Chelsea",s:"CFC",bg:"#034694",fg:"#fff"}};
 Object.values(CL).forEach(c=>{const i=new Image();i.src=c.logo});
-const ROSTER=[{n:"Омар",c:"rma"},{n:"Сархан",c:"rma"},{n:"Имран",c:"fcb"},{n:"Ахмад & Зейнал",c:"bay"},{n:"Али",c:"che"}];
+const ROSTER=[{n:"Омар",c:"rma"},{n:"Сархан",c:"rma"},{n:"Имран",c:"fcb"},{n:"Ахмад",c:"bay"},{n:"Али",c:"che"}];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let total={},conn=null,mode="search";
-function readLocal(){let t={};try{t=JSON.parse(ls.get("fq_total")||"{}")||{}}catch(e){}ROSTER.forEach(r=>{const n=r.n,v=(n==="Ахмад & Зейнал"&&t[n]==null?t["Ахмад"]:t[n]);total[n]=Number.isFinite(+v)?Math.max(0,Math.round(+v)):0})}
+function readLocal(){let t={};try{t=JSON.parse(ls.get("fq_total")||"{}")||{}}catch(e){}ROSTER.forEach(r=>{const n=r.n,v=(n==="Ахмад"&&t[n]==null?t["Ахмад & Зейнал"]:t[n]);total[n]=Number.isFinite(+v)?Math.max(0,Math.round(+v)):0})}
 function render(){
   if(document.activeElement&&document.activeElement.classList.contains("tin"))return;
   const old={},oc={};$("list").querySelectorAll("[data-k]").forEach(x=>{old[x.dataset.k]=x.getBoundingClientRect().top;oc[x.dataset.k]=x.querySelector(".crest")});

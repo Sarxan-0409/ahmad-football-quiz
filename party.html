@@ -2821,7 +2821,7 @@ const CLUBS=[
 const CL=Object.fromEntries(CLUBS.map(c=>[c.id,c]));
 window.__logoCache=CLUBS.filter(c=>c.logo).map(c=>{const i=new Image();i.decoding="async";i.src=c.logo;return i});
 const TEAMS=CLUBS.map(c=>c.id);
-const ROSTER=[{n:"Омар",c:"rma"},{n:"Сархан",c:"rma"},{n:"Имран",c:"fcb"},{n:"Ахмад & Зейнал",c:"bay"},{n:"Али",c:"che"}];
+const ROSTER=[{n:"Омар",c:"rma"},{n:"Сархан",c:"rma"},{n:"Имран",c:"fcb"},{n:"Ахмад",c:"bay"},{n:"Али",c:"che"}];
 const RC=Object.fromEntries(ROSTER.map(r=>[r.n,r.c]));
 const MODES={triple:{t:"CLUB · COUNTRY · NUMBER",c:"КТО ЭТОТ ИГРОК?",d:TRIPLE},squad:{t:"GUESS THE CLUB",c:"WHICH CLUB IS THIS LINEUP? (LATEST LEAGUE XI, BY NATIONALITY)",d:SQUAD},value:{t:"WHO'S WORTH MORE?",c:"WHO HAS THE HIGHEST MARKET VALUE (TRANSFERMARKT)?",d:VALUE},transfer:{t:"BIG MONEY MOVE",c:"ЧЕЙ ЭТО ТРАНСФЕР?",d:TRANSFER}};
 const KEYS=["A","B","C","D"];
@@ -2884,7 +2884,7 @@ function setupSettings(){
   $("setSound").querySelector("button").onclick=()=>{SND.on=!SND.on;audio();if(SND.on)sfx.lock();setupSettings()};
 }
 const active=()=>ROSTER.map(r=>r.n).filter(n=>H.online[n]);
-function loadTotal(){let t={};try{t=JSON.parse(ls.get("fq_total")||"{}")||{}}catch(e){}ROSTER.forEach(r=>{H.total[r.n]=(v=>Number.isFinite(+v)?Math.max(0,Math.round(+v)):0)((n=>(n==="Ахмад & Зейнал"&&t[n]==null?t["Ахмад"]:t[n]))(r.n))})}
+function loadTotal(){let t={};try{t=JSON.parse(ls.get("fq_total")||"{}")||{}}catch(e){}ROSTER.forEach(r=>{H.total[r.n]=(v=>Number.isFinite(+v)?Math.max(0,Math.round(+v)):0)((n=>(n==="Ахмад"&&t[n]==null?t["Ахмад & Зейнал"]:t[n]))(r.n))})}
 function saveTotal(){ls.set("fq_total",JSON.stringify(H.total));renderTotal();broadcast()}
 function totalRows(edit){
   return ROSTER.map(r=>r.n).sort((a,b)=>H.total[b]-H.total[a]).map((n,i)=>`<div class="row" data-k="${esc(n)}" data-p="${H.total[n]}">${crest(rcl(n),32)}<div><div class="nm">${i+1}. ${esc(n)}</div><div class="plus">${esc(rcl(n).n)}</div></div>${edit?`<div class="tedit"><button class="tb" data-n="${esc(n)}" data-d="-1">−</button><input class="tin" type="number" inputmode="numeric" min="0" data-n="${esc(n)}" value="${H.total[n]}"><button class="tb" data-n="${esc(n)}" data-d="1">+</button></div>`:`<div class="pts">${H.total[n]}</div>`}</div>`).join("");
