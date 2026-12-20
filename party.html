@@ -105,6 +105,10 @@ input:focus{border-color:var(--g)}
 .pf img{width:100%;height:100%;object-fit:cover}
 .pc{font:800 9px Montserrat,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.9);line-height:1.1}
 @media(max-width:700px){.pp{width:52px}.pf{width:34px;height:34px}.pc{font-size:7px}}
+.gintro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,rgba(182,255,0,.14),transparent 60%),#050606;text-align:center;padding:24px}
+.gintro.hide{display:none}.gi-k{font:900 18px Montserrat,sans-serif;letter-spacing:6px;color:#b6ff00}.gi-t{font:700 clamp(48px,9vw,120px)/1 Rajdhani,Montserrat,sans-serif;color:#fff}.gi-s{font:600 16px Montserrat,sans-serif;color:#9aa3a3;letter-spacing:1px}
+.gintro.go .gi-k,.gintro.go .gi-t,.gintro.go .gi-s{animation:giIn .7s cubic-bezier(.2,.9,.3,1.2) both}.gintro.go .gi-t{animation-delay:.12s}.gintro.go .gi-s{animation-delay:.24s}
+@keyframes giIn{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
 .gamegrid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
 .board .row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#171b1b;margin-bottom:8px;transition:.3s}
 .board .row .pts{margin-left:auto;font:700 22px Rajdhani;color:var(--g)}
@@ -176,7 +180,7 @@ input:focus{border-color:var(--g)}
         <div class="muted" style="margin-top:8px">🟢 — подключился с телефона · очки у каждого игрока свои</div>
         <div class="label" style="margin-top:20px">РЕЖИМЫ</div>
         <div class="settings" id="setModes"></div>
-        <div class="muted" style="margin:-4px 0 12px">30 вопросов вперемешку из выбранных режимов</div>
+        <div class="muted" style="margin:-4px 0 12px">Игра за игрой: режимы идут по очереди, всего 30 вопросов</div>
         <div class="label">ВРЕМЯ НА ОТВЕТ</div>
         <div class="settings" id="setTime"></div>
         <div class="label">ЗВУК</div>
@@ -197,7 +201,7 @@ input:focus{border-color:var(--g)}
   <section id="vGame" class="hide">
     <div class="gamegrid">
       <div>
-        <div class="qhead"><div class="qtitle" id="gTitle"></div><div class="pill" id="gRound"></div></div>
+        <div id="gIntro" class="gintro hide"></div><div class="qhead"><div class="qtitle" id="gTitle"></div><div class="pill" id="gRound"></div></div>
         <div class="card" id="gClueCard">
           <div class="label" style="text-align:center" id="gClueT"></div>
           <div class="clue" id="gClue"></div>
@@ -2953,8 +2957,9 @@ function onHostMsg(conn,d){
   }
 }
 function buildQuestions(){
-  const pool=[];H.cfg.modes.forEach(m=>MODES[m].d.forEach(p=>pool.push({mode:m,p})));
-  return shuffle(pool).slice(0,Math.min(H.cfg.count,pool.length)).map(({mode,p})=>{
+  const ms=Object.keys(MODES).filter(m=>H.cfg.modes.includes(m)),base=Math.floor(H.cfg.count/ms.length),rest=H.cfg.count%ms.length;
+  const pool=[];ms.forEach((m,gi)=>shuffle(MODES[m].d.slice()).slice(0,base+(gi<rest?1:0)).forEach(p=>pool.push({mode:m,p,game:gi,games:ms.length})));
+  return pool.map(({mode,p,game,games})=>{
     if(mode==="value"){
       let grp;for(let t=0;t<200;t++){grp=[p,...shuffle(VALUE.filter(x=>x.name!==p.name)).slice(0,3)];const v=grp.map(x=>x.mv).sort((a,b)=>b-a);if(v[0]>v[1])break}
       const og=shuffle(grp);const mx=Math.max(...og.map(x=>x.mv));
@@ -2966,10 +2971,10 @@ function buildQuestions(){
     const wrong=[...new Set([...near.slice(0,2),...shuffle(names)])].slice(0,3);
     const opts=shuffle([p.name,...wrong]);
     return {mode,p,opts,correct:opts.indexOf(p.name)};
-  });
+  }).map((q,i)=>Object.assign(q,{game:pool[i].game,games:pool[i].games}));
 }
 function startGame(){
-  audio();H.added=false;H.qs=buildQuestions();H.qi=-1;ROSTER.forEach(r=>H.scores[r.n]=0);
+  audio();H.added=false;H.introDone=false;$("gIntro").classList.add("hide");H.qs=buildQuestions();H.qi=-1;ROSTER.forEach(r=>H.scores[r.n]=0);
   show("vGame");sfx.start();setTimeout(nextQ,400);
 }
 function renderClue(q){
@@ -2995,9 +3000,12 @@ function renderBoard(gain){flip($("gBoard"),boardRows(gain))}
 function nextQ(){
   clearInterval(H.tick);clearTimeout(H.auto);
   H.qi++;if(H.qi>=H.qs.length)return endGame();
+  const prevQ=H.qs[H.qi-1],nq=H.qs[H.qi];
+  if(!H.introDone&&(!prevQ||prevQ.mode!==nq.mode)){H.introDone=true;return showIntro(nq)}
+  H.introDone=false;
   const q=H.qs[H.qi];H.q=q;H.answers={};H.claims={};H.waiting=false;q.winner=null;q.deadline=Date.now()+H.cfg.time*1000;H.phase="question";H.lastSec=-1;
   renderClue(q);renderOpts();
-  $("gRound").textContent=`ВОПРОС ${H.qi+1} / ${H.qs.length}`;
+  {const gq=H.qs.filter(x=>x.mode===q.mode);$("gRound").textContent=`ИГРА ${q.game+1}/${q.games} · ВОПРОС ${gq.indexOf(q)+1} / ${gq.length}`}
   $("gReveal").classList.add("hide");$("gWait").classList.add("hide");$("gTimerWrap").classList.remove("hide");$("gClueCard").classList.remove("hide");
   renderDots();renderBoard();
   const total=H.cfg.time*1000;
@@ -3005,6 +3013,12 @@ function nextQ(){
     const sec=Math.ceil(left/1000);if(sec!==H.lastSec&&sec>0&&!H.waiting){H.lastSec=sec;sfx.tick(sec<=5)}
     if(left<=0)allIn(true)},100);
   broadcast();
+}
+function showIntro(q){
+  H.qi--;const n=H.qs.filter(x=>x.mode===q.mode).length,el=$("gIntro");
+  el.innerHTML=`<div class="gi-k">ИГРА ${q.game+1} / ${q.games}</div><div class="gi-t">${esc(MODES[q.mode].t)}</div><div class="gi-s">${n} вопросов · ${esc(MODES[q.mode].c)}</div>`;
+  el.classList.remove("hide");el.classList.remove("go");void el.offsetWidth;el.classList.add("go");sfx.start();
+  H.auto=setTimeout(()=>{el.classList.add("hide");nextQ()},3800);
 }
 function allIn(timeout){
   if(H.phase!=="question"||H.waiting)return;
@@ -3032,7 +3046,7 @@ function reveal(){
   $("bNext").onclick=()=>{clearInterval(iv);nextQ()};
 }
 function endGame(){
-  clearInterval(H.tick);clearTimeout(H.auto);H.phase="end";H.q=null;
+  clearInterval(H.tick);clearTimeout(H.auto);$("gIntro").classList.add("hide");H.phase="end";H.q=null;
   if(!H.added){ROSTER.forEach(r=>H.total[r.n]=(H.total[r.n]||0)+(H.scores[r.n]||0));H.added=true;ls.set("fq_total",JSON.stringify(H.total))}
   renderTotal();
   const t=ROSTER.map(r=>r.n).sort((a,b)=>H.scores[b]-H.scores[a]);
