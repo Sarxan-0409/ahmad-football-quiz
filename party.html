@@ -125,7 +125,16 @@ input:focus{border-color:var(--g)}
 .me .sc{margin-left:auto;font:700 30px Rajdhani;color:var(--g)}
 .status{font-family:Rajdhani;font-size:34px;font-weight:700;line-height:1.05}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:20px 0}
-.pod{width:180px;text-align:center}
+.pod{width:190px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
+.pod .who{opacity:0;transform:translateY(20px) scale(.9);transition:.5s cubic-bezier(.2,.9,.3,1.3)}
+.pod .bar{height:0;overflow:hidden;padding-top:0 !important;transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
+#vEnd .pod.p0 .bar{background:linear-gradient(180deg,#e9c84a,#8a6d10);border-color:#ffe27a}#vEnd .pod.p1 .bar{background:linear-gradient(180deg,#d9dde3,#6e7680);border-color:#eef}#vEnd .pod.p2 .bar{background:linear-gradient(180deg,#d88b4a,#6e3d16);border-color:#f0a96a}
+#vEnd .pod .bar .place{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4)}.pod .medal{font-size:34px;margin-top:12px}
+#vEnd .pod .bar{border-width:0}#vEnd.rv3 .p2 .bar,#vEnd.rv2 .p1 .bar,#vEnd.rv1 .p0 .bar{height:var(--h);border-width:1px}
+#vEnd.rv3 .p2 .who,#vEnd.rv2 .p1 .who,#vEnd.rv1 .p0 .who{opacity:1;transform:none;transition-delay:.9s}
+#vEnd.rv1 .p0 .who{transform:scale(1.08)}
+#vEnd .champ-h,#vEnd #endBoard,#vEnd #endBoard+.card,#vEnd #bAgain{opacity:0;transform:translateY(14px);transition:.6s}
+#vEnd.rvall .champ-h,#vEnd.rvall #endBoard,#vEnd.rvall #endBoard+.card,#vEnd.rvall #bAgain{opacity:1;transform:none}
 .pod .bar{border-radius:16px 16px 0 0;background:var(--card);border:1px solid var(--b);display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:14px;gap:6px}
 .pod .place{font:700 46px Rajdhani;color:var(--g)}
 .confetti{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;pointer-events:none;z-index:50;animation:fall linear forwards}
@@ -180,7 +189,7 @@ input:focus{border-color:var(--g)}
         <div class="muted" style="margin-top:8px">🟢 — подключился с телефона · очки у каждого игрока свои</div>
         <div class="label" style="margin-top:20px">РЕЖИМЫ</div>
         <div class="settings" id="setModes"></div>
-        <div class="muted" style="margin:-4px 0 12px">Игра за игрой: режимы идут по очереди, всего 30 вопросов</div>
+        <div class="muted" style="margin:-4px 0 12px">Игра за игрой: по 30 вопросов в каждом режиме, после каждой игры — таблица</div>
         <div class="label">ВРЕМЯ НА ОТВЕТ</div>
         <div class="settings" id="setTime"></div>
         <div class="label">ЗВУК</div>
@@ -224,6 +233,13 @@ input:focus{border-color:var(--g)}
   </section>
 
   <!-- HOST END -->
+  <section id="vBreak" class="hide center">
+    <div class="pill" id="brK"></div>
+    <h1 class="big" id="brT" style="font-size:54px"></h1>
+    <div class="card board" style="width:min(560px,100%)" id="brBoard"></div>
+    <button class="btn" id="bNextGame">СЛЕДУЮЩАЯ ИГРА →</button>
+  </section>
+
   <section id="vEnd" class="hide center">
     <div class="pill">ФИНАЛ</div>
     <h1 class="big">ЧЕМПИОН — <span id="champ"></span></h1>
@@ -2842,7 +2858,7 @@ function pitchHTML(t,esc){
 const PFX="ahmadfq26-";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const views=["vStart","vLobby","vGame","vEnd","vJoin","vPick","vPhone"];
+const views=["vStart","vLobby","vGame","vBreak","vEnd","vJoin","vPick","vPhone"];
 const show=v=>views.forEach(x=>$(x).classList.toggle("hide",x!==v));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -2957,7 +2973,7 @@ function onHostMsg(conn,d){
   }
 }
 function buildQuestions(){
-  const ms=Object.keys(MODES).filter(m=>H.cfg.modes.includes(m)),base=Math.floor(H.cfg.count/ms.length),rest=H.cfg.count%ms.length;
+  const ms=Object.keys(MODES).filter(m=>H.cfg.modes.includes(m)),base=H.cfg.count,rest=0;
   const pool=[];ms.forEach((m,gi)=>shuffle(MODES[m].d.slice()).slice(0,base+(gi<rest?1:0)).forEach(p=>pool.push({mode:m,p,game:gi,games:ms.length})));
   return pool.map(({mode,p,game,games})=>{
     if(mode==="value"){
@@ -2974,7 +2990,7 @@ function buildQuestions(){
   }).map((q,i)=>Object.assign(q,{game:pool[i].game,games:pool[i].games}));
 }
 function startGame(){
-  audio();H.added=false;H.introDone=false;$("gIntro").classList.add("hide");H.qs=buildQuestions();H.qi=-1;ROSTER.forEach(r=>H.scores[r.n]=0);
+  audio();H.added=false;H.introDone=false;H.breakDone=false;H.gameStart=null;$("gIntro").classList.add("hide");H.qs=buildQuestions();H.qi=-1;ROSTER.forEach(r=>H.scores[r.n]=0);
   show("vGame");sfx.start();setTimeout(nextQ,400);
 }
 function renderClue(q){
@@ -3001,7 +3017,8 @@ function nextQ(){
   clearInterval(H.tick);clearTimeout(H.auto);
   H.qi++;if(H.qi>=H.qs.length)return endGame();
   const prevQ=H.qs[H.qi-1],nq=H.qs[H.qi];
-  if(!H.introDone&&(!prevQ||prevQ.mode!==nq.mode)){H.introDone=true;return showIntro(nq)}
+  if(prevQ&&prevQ.mode!==nq.mode&&!H.breakDone){H.breakDone=true;return showBreak(prevQ)}
+  if(!H.introDone&&(!prevQ||prevQ.mode!==nq.mode)){H.introDone=true;H.breakDone=false;H.gameStart={...H.scores};return showIntro(nq)}
   H.introDone=false;
   const q=H.qs[H.qi];H.q=q;H.answers={};H.claims={};H.waiting=false;q.winner=null;q.deadline=Date.now()+H.cfg.time*1000;H.phase="question";H.lastSec=-1;
   renderClue(q);renderOpts();
@@ -3012,6 +3029,17 @@ function nextQ(){
   H.tick=setInterval(()=>{const left=q.deadline-Date.now();$("gTimer").style.width=Math.max(0,left/total*100)+"%";
     const sec=Math.ceil(left/1000);if(sec!==H.lastSec&&sec>0&&!H.waiting){H.lastSec=sec;sfx.tick(sec<=5)}
     if(left<=0)allIn(true)},100);
+  broadcast();
+}
+function breakRows(sc,st){
+  return ROSTER.map(r=>r.n).sort((a,b)=>sc[b]-sc[a]).map((n,i)=>{const g=(sc[n]||0)-((st&&st[n])||0);return `<div class="row ${g>0&&st?'hot':''}" data-k="${esc(n)}" data-p="${sc[n]}">${crest(rcl(n),32)}<div><div class="nm">${i+1}. ${esc(n)}</div><div class="plus">${esc(rcl(n).n)}${st?` · +${g} за игру`:''}</div></div><div class="pts">${sc[n]}</div></div>`}).join("")}
+function showBreak(q){
+  H.qi--;clearInterval(H.tick);clearTimeout(H.auto);
+  $("brK").textContent=`ИТОГИ ИГРЫ ${q.game+1} / ${q.games}`;$("brT").textContent=MODES[q.mode].t;
+  const st=H.gameStart||{};const zero={};ROSTER.forEach(r=>zero[r.n]=st[r.n]||0);
+  $("brBoard").innerHTML=breakRows(zero,null);show("vBreak");sfx.allIn();
+  setTimeout(()=>{flip($("brBoard"),breakRows(H.scores,zero));sfx.correct()},900);
+  $("bNextGame").onclick=()=>{show("vGame");nextQ()};
   broadcast();
 }
 function showIntro(q){
@@ -3038,7 +3066,7 @@ function reveal(){
   $("gReveal").classList.remove("hide");
   $("gRevealBoard").innerHTML=boardRows(null,prev);
   setTimeout(()=>{if(H.phase==="reveal"){flip($("gRevealBoard"),boardRows(k));renderBoard(k)}},900);
-  $("bNext").textContent=H.qi===H.qs.length-1?"К ИТОГАМ →":"ДАЛЕЕ →";
+  $("bNext").textContent=H.qi===H.qs.length-1?"К ИТОГАМ →":(H.qs[H.qi+1].mode!==q.mode?"ИТОГИ ИГРЫ →":"ДАЛЕЕ →");
   k?sfx.correct():sfx.wrong();broadcast();
   let s=10;$("gAuto").textContent=`Автопереход через ${s} сек`;
   const iv=setInterval(()=>{s--;$("gAuto").textContent=s>0?`Автопереход через ${s} сек`:"";if(s<=0)clearInterval(iv)},1000);
@@ -3052,9 +3080,13 @@ function endGame(){
   const t=ROSTER.map(r=>r.n).sort((a,b)=>H.scores[b]-H.scores[a]);
   const top=t.filter(n=>H.scores[n]===H.scores[t[0]]);$("champ").textContent=top.join(" и ").toUpperCase();
   const order=[1,0,2].filter(i=>t[i]);
-  $("podium").innerHTML=order.map(i=>{const k=t[i];const h=[220,170,130][i];return `<div class="pod">${crest(rcl(k),56)}<div class="nm" style="font-weight:900;margin:8px 0 4px;font-size:20px">${esc(k)}</div><div class="muted" style="margin-bottom:8px">${esc(rcl(k).n)}</div><div class="bar" style="height:${h}px"><div class="place">${i+1}</div><div class="raj" style="font-size:24px">${H.scores[k]} ${ptsWord(H.scores[k])}</div></div></div>`}).join("");
+  $("podium").innerHTML=order.map(i=>{const k=t[i];const h=[260,200,150][i];const md=["🥇","🥈","🥉"][i];return `<div class="pod p${i}" data-i="${i}"><div class="who">${crest(rcl(k),64)}<div class="nm" style="font-weight:900;margin:8px 0 2px;font-size:22px">${esc(k)}</div><div class="muted" style="margin-bottom:8px">${esc(rcl(k).n)}</div></div><div class="bar" style="--h:${h}px"><div class="medal">${md}</div><div class="place">${i+1}</div><div class="raj" style="font-size:26px">${H.scores[k]} ${ptsWord(H.scores[k])}</div></div></div>`}).join("");
   $("endBoard").innerHTML=boardRows();
-  show("vEnd");confetti();sfx.fanfare();broadcast();
+  show("vEnd");broadcast();
+  const v=$("vEnd");v.classList.remove("rv3","rv2","rv1","rvall");$("champ").parentElement.classList.add("champ-h");
+  [[600,"rv3",2],[2600,"rv2",1],[5200,"rv1",0]].forEach(([ms,c,i])=>setTimeout(()=>{if(H.phase!=="end")return;v.classList.add(c);
+    if(i===0){sfx.fanfare();confetti();setTimeout(confetti,900);setTimeout(()=>v.classList.add("rvall"),1200)}else{tone(i===2?392:523,.35,"triangle",.25);tone(i===2?523:659,.4,"triangle",.22,.18)}},ms));
+  for(let k=0;k<18;k++)tone(110+k*6,.09,"square",.05,k*.1+4.0);
 }
 window.addEventListener("storage",e=>{if(e.key==="fq_total"&&H.peer){loadTotal();renderTotal();broadcast()}});
 $("bHost").onclick=startHost;
