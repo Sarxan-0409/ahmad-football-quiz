@@ -27,8 +27,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .menu-title{font-family:"Rajdhani",sans-serif;font-size:58px;font-weight:700;text-align:center;line-height:.9;margin-bottom:12px;}
 .menu-title span{color:var(--green);}
 .menu-subtitle{color:var(--muted);font-size:12px;text-align:center;margin-bottom:28px;letter-spacing:1px;}
-.game-modes{width:100%;max-width:1100px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
-.game-modes .mode-card{aspect-ratio:auto;min-height:260px;padding:22px}.game-modes .mode-card h2{font-size:26px;overflow-wrap:anywhere}
+.game-modes{width:100%;max-width:1100px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;}
+.game-modes .mode-card{aspect-ratio:auto;min-height:260px;padding:22px}.game-modes .mode-card h2{font-size:22px;overflow-wrap:anywhere}
 @media(max-width:900px){.game-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.game-modes .mode-card{min-height:170px}}
 .mode-card{aspect-ratio:1/1;padding:25px;border-radius:23px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid var(--border);cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:.25s;}
 .mode-card:hover{transform:translateY(-6px);border-color:var(--green);box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 30px rgba(182,255,0,.08);}
@@ -112,6 +112,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .pf img{width:100%;height:100%;object-fit:cover}
 .pc{font:800 9px Montserrat,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.9);line-height:1.1}
 @media(max-width:700px){.pp{width:52px}.pf{width:34px;height:34px}.pc{font-size:7px}}
+.gl-wrap{width:100%;max-width:min(860px,calc((100vh - 360px)*1.45));min-width:min(320px,100%);margin:0 auto}
+.gl-svg{width:100%;display:block;border-radius:14px;background:#1b6e34;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.gl-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.gl-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font:800 11px Montserrat,sans-serif;letter-spacing:1px;padding:9px 14px;border-radius:10px;cursor:pointer}
+.gl-btn:hover{background:rgba(255,255,255,.16)}.gl-btn.hint{border-color:#b6ff00;color:#b6ff00}.gl-btn:disabled{opacity:.4;cursor:default}
+.gl-hint{margin-top:10px;text-align:center;font:800 15px Montserrat,sans-serif;color:#b6ff00;opacity:0;transform:translateY(6px);transition:.35s;min-height:20px}.gl-hint.on{opacity:1;transform:none}
 .confetti{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;pointer-events:none;z-index:50;animation:fall linear forwards;}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9;}}
 
@@ -170,6 +176,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
       <p>From → To, the year and the fee. Who was the transfer?</p>
       <div class="play-text">PLAY →</div>
     </div>
+    <div class="mode-card" onclick="startGame('goal')">
+      <div class="mode-icon">⚽</div>
+      <h2>GUESS THE GOAL</h2>
+      <p>A famous goal replayed from above. Who scored it?</p>
+      <div class="play-text">PLAY →</div>
+    </div>
   </div>
 </div>
 
@@ -212,6 +224,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
       <div id="squadContent" style="display:none;">
         <div id="squadDisplay" style="padding:6px 0"></div>
       </div>
+
+      <div id="goalContent" style="display:none;"><div id="goalDisplay"></div></div>
 
       <div id="transferContent" style="display:none;">
         <div class="transfer">
@@ -484,6 +498,7 @@ function _allPlayers(){
   if(currentMode==="value")return valuePlayers;
   if(currentMode==="transfer")return transferPlayers;
   if(currentMode==="squad")return squadPlayers;
+  if(currentMode==="goal")return GOALS;
   return [];
 }
 function openGame(){
@@ -499,7 +514,7 @@ function loadPlayer(){
   $("result").classList.remove("show");
   $("showBtn").style.display="inline-block";
   $("nextBtn").style.display="none";
-  ["tripleContent","careerContent","transferContent","valueContent","squadContent"].forEach(id=>$(id).style.display="none");
+  ["tripleContent","careerContent","transferContent","valueContent","squadContent","goalContent"].forEach(id=>$(id).style.display="none");
 
   if(currentMode==="triple"){
     $("gameTitle").innerText="CLUB · COUNTRY · NUMBER";
@@ -531,13 +546,19 @@ function loadPlayer(){
       const m=document.createElement("div");m.className="vm";m.innerText="€ ???";
       t.append(k,n,c,m);$("vGrid").appendChild(t);});
   }
-  $("resultLabel").innerText=currentMode==="squad"?"THE CLUB IS":"THE PLAYER IS";
+  $("resultLabel").innerText=currentMode==="squad"?"THE CLUB IS":currentMode==="goal"?"THE GOAL WAS SCORED BY":"THE PLAYER IS";
   if(currentMode==="squad"){
     $("gameTitle").innerText="GUESS THE CLUB";
     $("clueTitle").innerText="WHICH CLUB IS THIS LINEUP? (LATEST LEAGUE XI, BY NATIONALITY)";
     $("squadContent").style.display="block";
     const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     $("squadDisplay").innerHTML=pitchHTML(p,esc);
+  }
+  if(currentMode==="goal"){
+    $("gameTitle").innerText="GUESS THE GOAL";
+    $("clueTitle").innerText="WHO SCORED THIS GOAL? (SCHEMATIC REPLAY, TOP VIEW)";
+    $("goalContent").style.display="block";
+    goalAnim($("goalDisplay"),p);
   }
   if(currentMode==="transfer"){
     $("gameTitle").innerText="BIG MONEY MOVE";
@@ -558,6 +579,8 @@ function showPlayer(){
     const mx=Math.max(...cur.group.map(x=>x.mv));
     [...$("vGrid").children].forEach((t,i)=>{t.querySelector(".vm").innerText="€"+cur.group[i].mv+"M";t.classList.add(cur.group[i].mv===mx?"top":"low");});
     $("playerAnswer").innerText=cur.name+" — €"+mx+"M";
+  } else if(currentMode==="goal"){
+    $("playerAnswer").innerHTML="";$("playerAnswer").append(cur.name);const sm=document.createElement("div");sm.style.cssText="font-size:15px;color:#b6ff00;margin-top:6px;letter-spacing:1px";sm.textContent=cur.hint;$("playerAnswer").append(sm);
   } else $("playerAnswer").innerText=cur.name;
   $("result").classList.add("show");
   $("showBtn").style.display="none";
@@ -595,6 +618,204 @@ function confetti(){
 
 /* ================================ LEADERBOARD ================================ */
 const LB_CL={rma:{n:"Real Madrid",s:"RM",bg:"#f4f4f4",fg:"#0b1f4b",logo:8633},fcb:{n:"Barcelona",s:"FCB",bg:"#a50044",fg:"#fff",logo:8634},int:{n:"Inter Milan",s:"INT",bg:"#0068a8",fg:"#fff",logo:8636},bay:{n:"Bayern",s:"BAY",bg:"#dc052d",fg:"#fff",logo:9823},che:{n:"Chelsea",s:"CFC",bg:"#034694",fg:"#fff",logo:8455}};
+/*goal*/
+/* ===== GUESS THE GOAL: schematic top-down reconstructions of famous goals =====
+   Pitch 105 x 68 m, the scoring team always attacks to the right (goal at x=105, posts y 30.3-37.7).
+   a: attacker paths [[t,x,y],...] (index 0 = scorer)
+   d: defenders [x,y,target,speed]  target = attacker index | "b" ball | null (stays)
+   k: keeper path (optional; otherwise follows the ball on the line)
+   b: ball keys [t,x,y,lift] or [t,"a",i] (at attacker i) */
+const GOALS=[
+{name:"Diego Maradona",hint:"Argentina vs England · World Cup 1986",
+ a:[[[0,48,52],[2,58,49],[4,68,43],[6,79,38],[8,88,36],[9.4,96,39],[10.3,100,39]],[[0,70,24],[6,89,27],[10,97,29]]],
+ d:[[50,46,0,5],[56,53,0,5.5],[76,33,0,6],[83,41,0,6],[86,24,1,5]],
+ k:[[0,103.5,34],[8,101,36],[9.4,97.5,38],[10.3,98.5,37.5]],
+ b:[[0,"a",0],[10.3,"a",0],[10.7,105,34.5]]},
+{name:"Zinedine Zidane",hint:"Real Madrid vs Leverkusen · UCL Final 2002",
+ a:[[[0,85,31],[2,88,27],[3.4,89,26]],[[0,79,7],[1,84,5]],[[0,70,15]]],
+ d:[[95,29,null,0],[95,38,null,0],[90,20,0,3],[88,10,1,3]],
+ b:[[0,"a",2],[1,"a",1],[3.4,89,26,1],[3.8,105,31]]},
+{name:"Cristiano Ronaldo",hint:"Juventus vs Real Madrid · UCL Quarter-final 2018",
+ a:[[[0,91,41],[1.6,95,35]],[[0,85,59],[0.6,89,58]],[[0,80,30]]],
+ d:[[96,38,0,3],[94,30,null,0],[90,55,1,3]],
+ b:[[0,"a",1],[0.6,"a",1],[1.6,95,35,0.8],[2,105,33]]},
+{name:"Gareth Bale",hint:"Real Madrid vs Liverpool · UCL Final 2018",
+ a:[[[0,90,38],[1.8,94,34]],[[0,84,11],[0.7,88,12]],[[0,92,44]]],
+ d:[[95,36,0,3],[96,30,null,0],[89,15,1,3]],
+ b:[[0,"a",1],[0.7,"a",1],[1.8,94,34,0.9],[2.2,105,32]]},
+{name:"Robin van Persie",hint:"Spain vs Netherlands · World Cup 2014",
+ a:[[[0,80,27],[2.1,90,29]],[[0,60,8]]],
+ d:[[87,31,0,4.5],[91,37,null,0],[75,15,null,0]],
+ k:[[0,101,34],[2,97,33],[3,97.5,33]],
+ b:[[0,"a",1],[2.1,90,29,1.4],[3.4,105,34,0.6]]},
+{name:"Zlatan Ibrahimović",hint:"Sweden vs England · Friendly 2012",
+ a:[[[0,84,36],[2.4,74,30],[2.7,74,30]],[[0,58,42]]],
+ d:[[90,38,"b",4],[86,30,0,3.5],[80,44,null,0]],
+ k:[[0,103,34],[1.5,89,39],[3,92,37],[4.4,99,35]],
+ b:[[0,"a",1],[1.5,89,39,0.7],[2.6,74,30,0.8],[4.6,105,33,1.5]]},
+{name:"Roberto Carlos",hint:"Brazil vs France · Tournoi de France 1997",
+ a:[[[0,62,45],[1.4,69.5,40.5]],[[0,80,30]]],
+ d:[[79,35,null,0],[79,36.4,null,0],[79,37.8,null,0],[79,39.2,null,0],[94,32,null,0],[94,40,null,0]],
+ k:[[0,103,34],[1.6,103,34],[2.3,103.5,35]],
+ b:[[0,70,40],[1.4,70,40],[1.9,86,52],[2.3,96,45],[2.6,105,37]]},
+{name:"Wayne Rooney",hint:"Man United vs Man City · Premier League 2011",
+ a:[[[0,89,39],[1.7,92,35]],[[0,84,57],[0.6,88,56]]],
+ d:[[93,37,0,3],[95,31,null,0],[86,52,1,3]],
+ b:[[0,"a",1],[0.6,"a",1],[1.7,92,35,0.8],[2.1,105,32]]},
+{name:"Carlos Alberto",hint:"Brazil vs Italy · World Cup Final 1970",
+ a:[[[0,68,63],[2.6,86,51],[3.1,90,47]],[[0,85,31],[1.2,87,32]],[[0,80,20]]],
+ d:[[90,36,1,3],[92,44,null,0],[88,25,2,3]],
+ b:[[0,"a",2],[1.2,"a",1],[1.6,"a",1],[3.1,90,47],[3.5,105,36]]},
+{name:"Andrés Iniesta",hint:"Spain vs Netherlands · World Cup Final 2010",
+ a:[[[0,90,48],[1.2,94,45],[1.9,95,44]],[[0,82,36]]],
+ d:[[94,40,0,4],[97,36,null,0],[88,47,0,4]],
+ b:[[0,"a",1],[1.2,"a",0],[1.9,"a",0],[2.2,105,35]]},
+{name:"Mario Götze",hint:"Germany vs Argentina · World Cup Final 2014",
+ a:[[[0,92,30],[2.6,99,32]],[[0,80,6],[2,94,9]]],
+ d:[[84,9,1,6.5],[98,36,0,3],[96,28,null,0]],
+ b:[[0,"a",1],[2,"a",1],[2.6,99,32,0.7],[3,105,35]]},
+{name:"Sergio Agüero",hint:"Man City vs QPR · Premier League 2012",
+ a:[[[0,82,40],[1.2,86,38],[2,93,42],[3,97,44],[3.5,98.5,43]],[[0,88,32],[1.6,89,31]]],
+ d:[[90,34,1,3],[94,40,0,4.5],[92,30,null,0],[85,44,0,4]],
+ b:[[0,"a",0],[1.2,"a",1],[1.7,"a",1],[2,"a",0],[3.5,"a",0],[3.8,105,37]]},
+{name:"Dennis Bergkamp",hint:"Netherlands vs Argentina · World Cup 1998",
+ a:[[[0,86,52],[2.4,92,50],[3,94,47],[3.4,95,46]],[[0,45,40]]],
+ d:[[93,44,0,4],[96,36,null,0],[88,56,0,4]],
+ b:[[0,"a",1],[2.4,92,50,1.8],[3,"a",0],[3.4,"a",0],[3.7,105,36]]},
+{name:"Marco van Basten",hint:"Netherlands vs USSR · Euro 1988 Final",
+ a:[[[0,92,50],[2.3,96,54]],[[0,74,8]]],
+ d:[[94,46,0,3],[96,38,null,0],[80,12,1,3]],
+ b:[[0,"a",1],[2.3,96,54,1.6],[2.7,105,31]]},
+{name:"Ronaldinho",hint:"Barcelona vs Chelsea · UCL 2005",
+ a:[[[0,86,36],[1.4,87,36],[2,87.5,35]],[[0,77,29]]],
+ d:[[89,33,"b",1.2],[89.5,39,"b",1.2],[92,36,null,0],[84,30,null,0]],
+ b:[[0,"a",1],[1.1,"a",0],[2,"a",0],[2.3,105,31]]},
+{name:"Lionel Messi",hint:"Barcelona vs Bayern · UCL Semi-final 2015",
+ a:[[[0,86,48],[1.4,90,46],[2.3,94,41],[3,97,38]],[[0,75,30]]],
+ d:[[93,44,0,4],[96,36,null,0],[86,40,0,3]],
+ k:[[0,103,34],[2.6,101,36],[3.2,100.5,36.5]],
+ b:[[0,"a",1],[1.4,"a",0],[3,"a",0],[3.7,105,34,1.2]]},
+{name:"Thierry Henry",hint:"Real Madrid vs Arsenal · UCL 2006",
+ a:[[[0,54,38],[2,64,40],[4,76,38],[6,87,34],[7,92,32],[7.5,93.5,32]]],
+ d:[[58,36,0,5],[66,44,0,5.5],[78,34,0,6],[86,38,0,6],[94,40,null,0]],
+ b:[[0,"a",0],[7.5,"a",0],[7.9,105,36]]},
+{name:"Michael Owen",hint:"England vs Argentina · World Cup 1998",
+ a:[[[0,54,42],[1.2,58,43],[3,72,41],[4.6,86,43],[5.6,94,44],[6,95,44]],[[0,50,38]]],
+ d:[[62,40,0,6],[80,40,0,6.5],[92,38,null,0],[88,48,0,5]],
+ b:[[0,"a",1],[1.2,"a",0],[6,"a",0],[6.4,105,31]]},
+{name:"Lionel Messi",hint:"Barcelona vs Athletic Club · Copa del Rey Final 2015",
+ a:[[[0,68,62],[2,78,64],[4,88,56],[5.5,94,44],[6.2,96,41]],[[0,58,50]]],
+ d:[[73,60,0,5],[84,60,0,5.5],[90,50,0,5],[93,40,0,4.5]],
+ b:[[0,"a",1],[0.8,"a",0],[6.2,"a",0],[6.5,105,36]]},
+{name:"Benjamin Pavard",hint:"France vs Argentina · World Cup 2018",
+ a:[[[0,82,52],[2.2,87,45]],[[0,88,8],[0.8,92,10]]],
+ d:[[94,30,null,0],[96,38,null,0],[90,14,1,4]],
+ b:[[0,"a",1],[0.8,"a",1],[2.2,87,45,1.2],[2.7,105,31,0.3]]},
+{name:"James Rodríguez",hint:"Colombia vs Uruguay · World Cup 2014",
+ a:[[[0,84,34],[1.8,87,34],[2.4,87.5,33]],[[0,91,40]],[[0,60,38]]],
+ d:[[92,38,1,3],[89,30,0,3],[95,34,null,0]],
+ b:[[0,"a",2],[1.3,91,40,1.2],[1.8,87,34,0.4],[2.4,87.5,33,0.4],[2.8,105,32,0.3]]},
+{name:"George Weah",hint:"AC Milan vs Verona · Serie A 1996",
+ a:[[[0,8,34],[3,30,36],[6,52,33],[9,74,31],[11.5,92,30],[12.3,97,31]]],
+ d:[[28,30,0,6],[46,38,0,6.5],[64,32,0,6.5],[82,36,0,6.5],[90,26,0,6]],
+ b:[[0,"a",0],[12.3,"a",0],[12.7,105,34]]},
+{name:"Gareth Bale",hint:"Real Madrid vs Barcelona · Copa del Rey Final 2014",
+ a:[[[0,50,6],[1.5,58,3],[3,68,-2],[4.5,78,4],[6,88,14],[7.2,96,21]]],
+ d:[[58,8,0,6],[80,20,0,5.5],[94,30,null,0]],
+ b:[[0,"a",0],[1,58,5],[3,70,4],[4.5,"a",0],[7.2,"a",0],[7.5,105,33]]},
+{name:"Kylian Mbappé",hint:"Argentina vs France · World Cup Final 2022",
+ a:[[[0,82,18],[1.8,90,22]],[[0,86,12],[0.8,86,13]],[[0,74,10]]],
+ d:[[88,18,1,4],[94,30,null,0],[92,24,0,3]],
+ b:[[0,"a",2],[0.5,82,18],[0.8,"a",1,0.5],[1.8,90,22,0.8],[2.1,105,33,0.3]]},
+{name:"Ángel Di María",hint:"Argentina vs France · World Cup Final 2022",
+ a:[[[0,72,14],[3,90,18],[3.8,95,20]],[[0,55,40]],[[0,62,52],[1,66,50]],[[0,74,52],[2,82,46],[2.4,84,44]]],
+ d:[[60,44,"b",5],[78,40,"b",5],[94,32,null,0],[92,40,null,0]],
+ b:[[0,"a",1],[0.5,"a",2],[1,"a",2],[1.5,"a",3],[2.4,"a",3],[3.8,95,20],[4.1,105,33]]},
+{name:"Andrés Iniesta",hint:"Chelsea vs Barcelona · UCL Semi-final 2009",
+ a:[[[0,78,44],[1.6,82,42]],[[0,88,46],[0.8,90,44]],[[0,76,30]]],
+ d:[[92,40,1,3],[94,32,null,0],[84,38,"b",3.5]],
+ b:[[0,"a",2],[0.8,"a",1],[1.6,82,42],[2,105,31,0.3]]},
+{name:"Cristiano Ronaldo",hint:"Porto vs Man United · UCL Quarter-final 2009",
+ a:[[[0,64,38],[1.2,69,37],[1.5,70,36]],[[0,60,44]]],
+ d:[[78,36,0,3],[84,40,null,0],[90,30,null,0]],
+ b:[[0,"a",1],[1.2,"a",0],[1.5,"a",0],[2.3,105,32,0.4]]},
+{name:"Ryan Giggs",hint:"Man United vs Arsenal · FA Cup Semi-final 1999",
+ a:[[[0,52,30],[2.5,64,22],[5,80,27],[6.8,92,30],[7.6,96,33]]],
+ d:[[58,34,0,5],[70,20,0,6],[82,32,0,6],[90,26,0,6],[94,36,0,5]],
+ b:[[0,"a",0],[7.6,"a",0],[7.9,105,32,0.4]]},
+{name:"Fabio Grosso",hint:"Germany vs Italy · World Cup Semi-final 2006",
+ a:[[[0,90,50],[1.4,94,46]],[[0,84,36],[1,88,38]]],
+ d:[[92,38,1,3],[95,32,null,0],[90,44,0,3]],
+ b:[[0,"a",1],[1,"a",1],[1.4,94,46],[1.9,105,31,0.3]]},
+{name:"Ronaldo Nazário",hint:"Compostela vs Barcelona · La Liga 1996",
+ a:[[[0,50,40],[2.5,64,36],[5,80,30],[6.6,92,28],[7.4,96,31]]],
+ d:[[56,42,0,5.5],[66,30,0,6],[80,36,0,6],[90,24,0,6],[94,36,null,0]],
+ b:[[0,"a",0],[7.4,"a",0],[7.7,105,34]]},
+{name:"Diego Maradona",hint:"Napoli vs Juventus · Serie A 1985 (indirect free kick)",
+ a:[[[0,86,30],[1.4,87,31]],[[0,88,28]]],
+ d:[[93,31,null,0],[93,32.5,null,0],[93,34,null,0],[93,35.5,null,0],[93,37,null,0]],
+ k:[[0,103.5,34],[1.6,103.5,34],[2.1,104,33]],
+ b:[[0,88,32],[1,88,32],[1.2,"a",0],[2.1,105,31.5,0.9]]}
+];
+GOALS.forEach((g,i)=>g.id="g"+i);
+
+function goalAnim(host,g,opt){
+  opt=opt||{};
+  const NS="http://www.w3.org/2000/svg";
+  const pos=(path,t)=>{if(t<=path[0][0])return[path[0][1],path[0][2]];for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];if(t<=b[0]){const u=(t-a[0])/((b[0]-a[0])||1);return[a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}}const l=path[path.length-1];return[l[1],l[2]]};
+  const keyPos=k=>k[1]==="a"?pos(g.a[k[2]],k[0]):[k[1],k[2]];
+  const ball=t=>{const K=g.b;if(t<=K[0][0])return[...keyPos(K[0]),0];for(let i=1;i<K.length;i++){const a=K[i-1],b=K[i];if(t<=b[0]){
+      if(a[1]==="a"&&b[1]==="a"&&a[2]===b[2]){const p=pos(g.a[a[2]],t);return[p[0]+.6,p[1],0]}
+      const u=(t-a[0])/((b[0]-a[0])||1),p0=keyPos(a),p1=keyPos(b),lift=(b[1]==="a"?b[3]:b[3])||0;
+      return[p0[0]+(p1[0]-p0[0])*u,p0[1]+(p1[1]-p0[1])*u,lift*Math.sin(Math.PI*u)]}}
+    const l=K[K.length-1];return[...keyPos(l),0]};
+  const lastB=g.b[g.b.length-1],T=lastB[0],END=T+1.6,DT=1/30;
+  // precompute defenders and keeper
+  const dTr=g.d.map(d=>{let x=d[0],y=d[1];const tr=[];for(let t=0;t<=END;t+=DT){tr.push([x,y]);if(d[2]!==null&&d[3]>0&&t<T-.2){const tg=d[2]==="b"?ball(t):pos(g.a[d[2]],t);const dx=tg[0]-x,dy=tg[1]-y,L=Math.hypot(dx,dy);if(L>1.3){const s=Math.min(d[3]*DT,L-1.3);x+=dx/L*s;y+=dy/L*s}}}return tr});
+  const kTr=(()=>{if(g.k)return null;let y=34;const tr=[];for(let t=0;t<=END;t+=DT){tr.push([103.6,y]);const by=Math.max(30.8,Math.min(37.2,ball(Math.min(t,T-.25))[1]));const s=Math.min(4.5*DT,Math.abs(by-y));y+=Math.sign(by-y)*s}return tr})();
+  const at=(tr,t)=>tr[Math.max(0,Math.min(tr.length-1,Math.round(t/DT)))];
+
+  host.innerHTML="";
+  const wrap=document.createElement("div");wrap.className="gl-wrap";
+  const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","-4 -5 113 78");svg.setAttribute("class","gl-svg");
+  const el=(tag,at2,par)=>{const e=document.createElementNS(NS,tag);for(const k in at2)e.setAttribute(k,at2[k]);(par||svg).appendChild(e);return e};
+  for(let i=0;i<10;i++)el("rect",{x:i*10.5,y:0,width:10.5,height:68,fill:i%2?"#1d7436":"#217d3b"});
+  const ln={fill:"none",stroke:"rgba(255,255,255,.6)","stroke-width":.35};
+  el("rect",{x:0,y:0,width:105,height:68,...ln});el("line",{x1:52.5,y1:0,x2:52.5,y2:68,...ln});el("circle",{cx:52.5,cy:34,r:9.15,...ln});
+  el("rect",{x:88.5,y:13.85,width:16.5,height:40.3,...ln});el("rect",{x:99.5,y:24.85,width:5.5,height:18.3,...ln});
+  el("rect",{x:0,y:13.85,width:16.5,height:40.3,...ln});el("rect",{x:0,y:24.85,width:5.5,height:18.3,...ln});
+  el("path",{d:"M88.5 26.7 A9.15 9.15 0 0 0 88.5 41.3",...ln});el("path",{d:"M16.5 26.7 A9.15 9.15 0 0 1 16.5 41.3",...ln});
+  el("rect",{x:105,y:30.34,width:2,height:7.32,fill:"rgba(255,255,255,.25)",stroke:"#fff","stroke-width":.35});
+  el("rect",{x:-2,y:30.34,width:2,height:7.32,fill:"rgba(255,255,255,.25)",stroke:"#fff","stroke-width":.35});
+  const trail=el("polyline",{fill:"none",stroke:"rgba(255,255,255,.55)","stroke-width":.35,"stroke-dasharray":"1 .8"});
+  const dot=(fill,stroke)=>{const c=el("circle",{r:1.45,fill,stroke,"stroke-width":.35});return c};
+  const D=g.d.map(()=>dot("#f2f2f2","#222")),K=dot("#ff8a00","#222"),A=g.a.map(()=>dot("#b6ff00","#0a0a0a"));
+  const shadow=el("ellipse",{rx:.8,ry:.5,fill:"rgba(0,0,0,.35)"}),B=el("circle",{r:.85,fill:"#fff",stroke:"#000","stroke-width":.25});
+  const goalTxt=el("text",{x:27,y:38,"text-anchor":"middle","font-size":13,"font-weight":900,fill:"#b6ff00",opacity:0,style:"font-family:Rajdhani,Montserrat,sans-serif;letter-spacing:1px"});goalTxt.textContent="GOAL!";
+  wrap.appendChild(svg);
+  const bar=document.createElement("div");bar.className="gl-bar";
+  const rep=document.createElement("button");rep.className="gl-btn";rep.textContent="↻ REPLAY";
+  const slow=document.createElement("button");slow.className="gl-btn";slow.textContent="🐢 SLOW-MO";
+  bar.append(rep,slow);
+  if(!opt.noHint){const hb=document.createElement("button");hb.className="gl-btn hint";hb.textContent="💡 ПОДСКАЗКА";const ht=document.createElement("div");ht.className="gl-hint";ht.textContent=g.hint;hb.onclick=()=>{ht.classList.add("on");hb.disabled=true};bar.append(hb);wrap.append(bar,ht)}else wrap.append(bar);
+  if(opt.autoHint){const ht=document.createElement("div");ht.className="gl-hint";ht.textContent="💡 "+g.hint;wrap.append(ht);setTimeout(()=>ht.classList.add("on"),opt.autoHint)}
+  host.appendChild(wrap);
+  let t0=null,speed=1,raf=0,pts=[];
+  const draw=t=>{A.forEach((c,i)=>{const p=pos(g.a[i],t);c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1])});
+    D.forEach((c,i)=>{const p=at(dTr[i],t);c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1])});
+    const kp=g.k?pos(g.k,t):at(kTr,t);K.setAttribute("cx",kp[0]);K.setAttribute("cy",kp[1]);
+    const b=ball(Math.min(t,T));const lift=b[2];shadow.setAttribute("cx",b[0]+lift*1.2);shadow.setAttribute("cy",b[1]+lift*1.2);
+    B.setAttribute("cx",b[0]);B.setAttribute("cy",b[1]);B.setAttribute("r",.85+lift*.9);
+    if(!pts.length||Math.hypot(pts[pts.length-1][0]-b[0],pts[pts.length-1][1]-b[1])>.6)pts.push([b[0],b[1]]);
+    trail.setAttribute("points",pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" "));
+    goalTxt.setAttribute("opacity",t>T?Math.min(1,(t-T)*3):0)};
+  const loop=ts=>{if(!host.isConnected)return;if(t0===null)t0=ts;const t=(ts-t0)/1000*speed;draw(Math.min(t,END));if(t<END)raf=requestAnimationFrame(loop)};
+  const play=s=>{cancelAnimationFrame(raf);speed=s;t0=null;pts=[];raf=requestAnimationFrame(loop)};
+  rep.onclick=()=>play(1);slow.onclick=()=>play(.45);
+  draw(0);setTimeout(()=>play(1),opt.delay||400);
+  return {stop:()=>cancelAnimationFrame(raf)};
+}
+
 /*pitch*/
 const FLAG_ISO={"Algeria": "dz", "Argentina": "ar", "Australia": "au", "Austria": "at", "Belgium": "be", "Benin": "bj", "Bosnia and Herzegovina": "ba", "Brazil": "br", "Burkina Faso": "bf", "Cameroon": "cm", "Canada": "ca", "Chile": "cl", "Colombia": "co", "Croatia": "hr", "Czech Republic": "cz", "Denmark": "dk", "Ecuador": "ec", "England": "gb-eng", "France": "fr", "Gabon": "ga", "Germany": "de", "Ghana": "gh", "Greece": "gr", "Guinea": "gn", "Hungary": "hu", "Indonesia": "id", "Israel": "il", "Italy": "it", "Ivory Coast": "ci", "Japan": "jp", "Kosovo": "xk", "Morocco": "ma", "Mozambique": "mz", "Netherlands": "nl", "Nigeria": "ng", "Norway": "no", "Panama": "pa", "Poland": "pl", "Portugal": "pt", "Russia": "ru", "Saudi Arabia": "sa", "Scotland": "gb-sct", "Senegal": "sn", "Serbia": "rs", "Slovakia": "sk", "Slovenia": "si", "South Korea": "kr", "Spain": "es", "Sweden": "se", "Switzerland": "ch", "Türkiye": "tr", "Ukraine": "ua", "United States": "us", "Uruguay": "uy", "Uzbekistan": "uz"};
 function pitchHTML(t,esc){
@@ -661,7 +882,7 @@ window.addEventListener("storage",e=>{if(e.key==="fq_total"){lbLoad();lbRender()
 window.addEventListener("DOMContentLoaded",()=>{
   let m=null,i=null;
   store(()=>{m=localStorage.getItem(KEY_MODE);i=localStorage.getItem(KEY_IDX);});
-  if(m&&i!==null&&["triple","value","transfer","squad"].includes(m)){
+  if(m&&i!==null&&["triple","value","transfer","squad","goal"].includes(m)){
     currentMode=m;currentIndex=Number(i);
     if(!(currentIndex>=0&&currentIndex<getCurrentPlayers().length))currentIndex=0;
     openGame();
